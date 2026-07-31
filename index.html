@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề ❻ - Ôn Tập Giữa Kì 1</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .katex { font-size: 1.1em; } 
+        .radio-custom { accent-color: #2563eb; width: 1.25rem; height: 1.25rem; }
+        .image-placeholder { 
+            display: flex; align-items: center; justify-content: center; text-align: center;
+            background-color: #e5e7eb; color: #6b7280; border: 1px dashed #9ca3af; 
+            min-height: 150px; width: 100%; max-width: 500px; margin-top: 10px; border-radius: 0.5rem;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-24">
+
+    <header class="bg-blue-600 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold">Đề ❻ - Ôn Tập Giữa Kì 1 (Toán 12)</h1>
+            <button onclick="gradeQuiz()" class="bg-white text-blue-600 font-bold py-2 px-4 rounded hover:bg-blue-50 transition shadow">
+                Nộp Bài
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto mt-6 px-4" id="quiz-container">
+        <!-- Content will be rendered here -->
+    </main>
+
+    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 px-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 md:p-8 max-w-md w-full text-center">
+            <h2 class="text-3xl font-bold text-blue-600 mb-2">Kết Quả</h2>
+            <p class="text-gray-600 mb-6">Chi tiết điểm số của bạn</p>
+            
+            <div class="space-y-3 text-left bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <p class="flex justify-between"><span>Phần 1 (Trắc nghiệm):</span> <span id="score-p1" class="font-semibold text-blue-700">0 / 3.0</span></p>
+                <p class="flex justify-between"><span>Phần 2 (Đúng/Sai):</span> <span id="score-p2" class="font-semibold text-blue-700">0 / 4.0</span></p>
+                <p class="flex justify-between"><span>Phần 3 (Trả lời ngắn):</span> <span id="score-p3" class="font-semibold text-blue-700">0 / 3.0</span></p>
+                <hr class="border-gray-300">
+                <p class="flex justify-between text-xl font-bold text-red-600"><span>Tổng Điểm:</span> <span id="score-total">0 / 10</span></p>
+            </div>
+            
+            <button onclick="closeModal()" class="mt-6 bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 w-full transition">
+                Đóng & Xem Lời Giải
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            part1: [
+                {
+                    id: 1,
+                    text: "Cho hàm số $y=f(x)$ có đạo hàm trên $\\mathbb{R}$ và có bảng xét dấu $y=f'(x)$ như sau:<br>Mệnh đề nào sau đây <b>sai</b>?",
+                    image: "1I.png",
+                    options: [
+                        "A. Hàm số đồng biến trên khoảng $(-1; 1)$.",
+                        "B. Hàm số nghịch biến trên khoảng $(3; +\\infty)$.",
+                        "C. Hàm số nghịch biến trên khoảng $(-\\infty; -1)$.",
+                        "D. Hàm số nghịch biến trên khoảng $(1; 3)$."
+                    ],
+                    correct: 3, 
+                    explanation: "Nhìn bảng xét dấu đạo hàm ta thấy hàm số đồng biến trên khoảng $(1; 3)$ (do $f'(x) > 0$). Vậy mệnh đề D sai."
+                },
+                {
+                    id: 2,
+                    text: "Cho hàm số $y=f(x)$ có đồ thị như hình dưới đây.<br>Hàm số đã cho đồng biến trên khoảng nào trong các khoảng sau đây?",
+                    image: "2I.png",
+                    options: [
+                        "A. $(-\\infty; -1)$.",
+                        "B. $(-1; 1)$.",
+                        "C. $(-2; 1)$.",
+                        "D. $(1; +\\infty)$."
+                    ],
+                    correct: 1, 
+                    explanation: "Nhìn vào đồ thị hàm số ta thấy hàm số đồng biến (đồ thị đi lên) trên khoảng $(-1; 1)$."
+                },
+                {
+                    id: 3,
+                    text: "Cho hàm số $y=f(x)$ có bảng biến thiên như sau:<br>Điểm cực tiểu của hàm số đã cho là",
+                    image: "3I.png",
+                    options: [
+                        "A. 0.",
+                        "B. 2.",
+                        "C. 4.",
+                        "D. 6."
+                    ],
+                    correct: 1, 
+                    explanation: "Nhìn bảng biến thiên ta thấy hàm số đạt cực tiểu tại $x = 2$."
+                },
+                {
+                    id: 4,
+                    text: "Cho hàm số $f(x)$ có đạo hàm $f'(x)=x(1-x)^2(3-x)^3(x-2)^4$ với mọi $x \\in \\mathbb{R}$. Điểm cực tiểu của hàm số đã cho là",
+                    image: "",
+                    options: [
+                        "A. $x=2$.",
+                        "B. $x=3$.",
+                        "C. $x=0$.",
+                        "D. $x=1$."
+                    ],
+                    correct: 2, 
+                    explanation: "Ta có $f'(x)=0 \\Leftrightarrow x=0, x=1, x=2, x=3$.<br>Lập bảng xét dấu đạo hàm, ta thấy đạo hàm chỉ đổi dấu từ âm sang dương qua điểm $x=0$.<br>Suy ra hàm số $f(x)$ đạt cực tiểu tại $x=0$."
+                },
+                {
+                    id: 5,
+                    text: "Cho hàm số $y=f(x)$ có đồ thị như hình vẽ bên:<br>Tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn $[-1; 3]$ bằng",
+                    image: "5I.png",
+                    options: [
+                        "A. 1.",
+                        "B. $-2$.",
+                        "C. 4.",
+                        "D. 2."
+                    ],
+                    correct: 1, 
+                    explanation: "Dựa vào đồ thị của hàm số $y=f(x)$ ta thấy:<br>$\\max\\limits_{x \\in [-1; 3]} y = 1$ tại $x=0, x=3$.<br>$\\min\\limits_{x \\in [-1; 3]} y = -3$ tại $x=-1, x=2$.<br>Vậy tổng giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên đoạn $[-1; 3]$ bằng $-2$."
+                },
+                {
+                    id: 6,
+                    text: "Độ giảm huyết áp của một bệnh $G(x)=0,025x^2(30-x)$ trong đó $x$ là số miligam thuốc được tiêm cho bệnh nhân ($0 < x < 30$). Để bệnh nhân đó có huyết áp giảm nhiều nhất thì liều lượng thuốc cần tiêm vào là",
+                    image: "",
+                    options: [
+                        "A. $x=15(mg)$.",
+                        "B. $x=26(mg)$.",
+                        "C. $x=20(mg)$.",
+                        "D. $x=25(mg)$."
+                    ],
+                    correct: 2, 
+                    explanation: "Ta có $G(x) = 0,75x^2 - 0,025x^3$.<br>$G'(x)=1,5x - 0,075x^2$.<br>$G'(x)=0 \\Leftrightarrow x=0$ hoặc $x=20$.<br>Lập bảng biến thiên trên khoảng $(0; 30)$, ta thấy hàm số đạt giá trị lớn nhất tại $x=20$.<br>Vậy để bệnh nhân có huyết áp giảm nhiều nhất thì liều lượng thuốc cần tiêm là $x=20(mg)$."
+                },
+                {
+                    id: 7,
+                    text: "Tiệm cận đứng của đồ thị hàm số $y=\\frac{2x+1}{2x-1}$ là:",
+                    image: "",
+                    options: [
+                        "A. $y=1$.",
+                        "B. $x=1$.",
+                        "C. $y=\\frac{1}{2}$.",
+                        "D. $x=\\frac{1}{2}$."
+                    ],
+                    correct: 3, 
+                    explanation: "Tiệm cận đứng của đồ thị hàm số $y=\\frac{2x+1}{2x-1}$ là nghiệm của mẫu thức: $2x-1=0 \\Leftrightarrow x=\\frac{1}{2}$."
+                },
+                {
+                    id: 8,
+                    text: "Cho hàm số $y=f(x)$ có bảng biến thiên như sau:<br>Số đường tiệm cận của đồ thị hàm số đã cho là",
+                    image: "8I.png",
+                    options: [
+                        "A. 3.",
+                        "B. 1.",
+                        "C. 4.",
+                        "D. 2."
+                    ],
+                    correct: 0, 
+                    explanation: "Dựa vào bảng biến thiên ta có:<br>$\\lim\\limits_{x \\to +\\infty} y = 0 \\Rightarrow y=0$ là đường tiệm cận ngang.<br>$\\lim\\limits_{x \\to -3^+} y = -\\infty \\Rightarrow x=-3$ là đường tiệm cận đứng.<br>$\\lim\\limits_{x \\to 3^+} y = -\\infty \\Rightarrow x=3$ là đường tiệm cận đứng.<br>Vậy số đường tiệm cận của đồ thị hàm số đã cho là 3."
+                },
+                {
+                    id: 9,
+                    text: "Cho hình hộp chữ nhật $ABCD.A_1B_1C_1D_1$. Khẳng định nào sau đây đúng?",
+                    image: "",
+                    options: [
+                        "A. $\\overrightarrow{AC} = \\overrightarrow{C_1A_1}$.",
+                        "B. $\\overrightarrow{AC} = \\overrightarrow{CA}$.",
+                        "C. $\\overrightarrow{AC} = \\overrightarrow{A_1C_1}$.",
+                        "D. $\\overrightarrow{AC} = \\overrightarrow{BD}$."
+                    ],
+                    correct: 2, 
+                    explanation: "Do $ABCD.A_1B_1C_1D_1$ là hình hộp chữ nhật nên $ACC_1A_1$ là hình chữ nhật. <br>Vậy hai vectơ $\\overrightarrow{AC}$ và $\\overrightarrow{A_1C_1}$ cùng hướng và cùng độ dài nên $\\overrightarrow{AC} = \\overrightarrow{A_1C_1}$."
+                },
+                {
+                    id: 10,
+                    text: "Cho hình lập phương $ABCD.A'B'C'D'$ cạnh $a$. Tích vô hướng hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{A'C'}$ bằng",
+                    image: "",
+                    options: [
+                        "A. $a^2$.",
+                        "B. $\\frac{a^2}{2}$.",
+                        "C. $\\frac{a^2\\sqrt{2}}{2}$.",
+                        "D. $a^2\\sqrt{2}$."
+                    ],
+                    correct: 0, 
+                    explanation: "Ta có $A'C' = a\\sqrt{2}$ và góc $(\\overrightarrow{AB}, \\overrightarrow{A'C'}) = (\\overrightarrow{AB}, \\overrightarrow{AC}) = 45^\\circ$.<br>Suy ra $\\overrightarrow{AB} \\cdot \\overrightarrow{A'C'} = \\overrightarrow{AB} \\cdot \\overrightarrow{AC} = |\\overrightarrow{AB}| \\cdot |\\overrightarrow{AC}| \\cdot \\cos(\\overrightarrow{AB}, \\overrightarrow{AC}) = a \\cdot a\\sqrt{2} \\cdot \\cos 45^\\circ = a^2$."
+                },
+                {
+                    id: 11,
+                    text: "Trong không gian với hệ trục tọa độ $Oxyz$, cho $\\overrightarrow{a}=(2;-3;3)$, $\\overrightarrow{b}=(0;2;-1)$, $\\overrightarrow{c}=(3;-1;5)$. Tìm tọa độ của vectơ $\\overrightarrow{u}=2\\overrightarrow{a}+3\\overrightarrow{b}-2\\overrightarrow{c}$.",
+                    image: "",
+                    options: [
+                        "A. $(10;-2;13)$.",
+                        "B. $(-2;2;7)$.",
+                        "C. $(-2;-2;7)$.",
+                        "D. $(-2;2;-7)$."
+                    ],
+                    correct: 3, 
+                    explanation: "Ta có: $2\\overrightarrow{a}=(4;-6;6)$, $3\\overrightarrow{b}=(0;6;-3)$, $-2\\overrightarrow{c}=(-6;2;-10)$.<br>$\\Rightarrow \\overrightarrow{u}=2\\overrightarrow{a}+3\\overrightarrow{b}-2\\overrightarrow{c}=(-2;2;-7)$."
+                },
+                {
+                    id: 12,
+                    text: "Trong không gian với hệ tọa độ $Oxyz$, cho hình hộp $ABCD.A'B'C'D'$ có $A(0;0;0)$, $B(3;0;0)$, $D(0;3;0)$, $D'(0;3;-3)$. Tọa độ trọng tâm tam giác $A'B'C$ là",
+                    image: "",
+                    options: [
+                        "A. $(1;1;-2)$.",
+                        "B. $(2;1;-2)$.",
+                        "C. $(1;2;-1)$.",
+                        "D. $(2;1;-1)$."
+                    ],
+                    correct: 1, 
+                    explanation: "Ta có $\\overrightarrow{AB}=(3;0;0)$. Gọi $C(x;y;z) \\Rightarrow \\overrightarrow{DC}=(x;y-3;z)$.<br>$ABCD$ là hình bình hành $\\Rightarrow \\overrightarrow{AB}=\\overrightarrow{DC} \\Rightarrow C(3;3;0)$.<br>Ta có $\\overrightarrow{AD}=(0;3;0)$. Gọi $A'(x';y';z') \\Rightarrow \\overrightarrow{A'D'}=(-x';3-y';-3-z')$.<br>$ADD'A'$ là hình bình hành $\\Rightarrow \\overrightarrow{AD}=\\overrightarrow{A'D'} \\Rightarrow A'(0;0;-3)$.<br>Tương tự $\\overrightarrow{AB} = \\overrightarrow{A'B'} \\Rightarrow B'(3;0;-3)$.<br>Tọa độ trọng tâm $G$ của tam giác $A'B'C$ là: $x_G = \\frac{0+3+3}{3} = 2$; $y_G = \\frac{0+0+3}{3} = 1$; $z_G = \\frac{-3-3+0}{3} = -2$. Vậy $G(2;1;-2)$."
+                }
+            ],
+            
+            part2: [
+                {
+                    id: 1,
+                    text: "Cho hàm số $y=f(x)$ xác định trên $\\mathbb{R}$ và có bảng biến thiên như hình vẽ. Xét tính đúng sai của các khẳng định sau:",
+                    image: "1II.png",
+                    statements: [
+                        { text: "a) Hàm số đồng biến trên khoảng $(7;+\\infty)$.", correct: true },
+                        { text: "b) $f(1) < f(3)$.", correct: true },
+                        { text: "c) Hàm số nghịch biến trên khoảng $(1;7)$.", correct: false },
+                        { text: "d) Phương trình $f'(3x-1)=0$ nhận $x=\\frac{2}{3}$ làm nghiệm.", correct: true }
+                    ],
+                    explanation: "a) Đúng: Dựa vào bảng xét dấu ta có hàm số $y=f(x)$ đồng biến trên khoảng $(7;+\\infty)$.<br>b) Đúng: Hàm số đồng biến trên $(1;3)$ và $1<3$ nên $f(1) < f(3)$. (Hoặc nhìn BBT: $f(1)=-17, f(3)=-13 \\Rightarrow f(1)<f(3)$).<br>c) Sai: Dựa vào bảng xét dấu ta có hàm số $y=f(x)$ đồng biến trên $(1;3)$ và nghịch biến trên $(3;7)$.<br>d) Đúng: $f'(x)=0 \\Leftrightarrow x=1, x=3, x=7$. Do đó $f'(3x-1)=0 \\Leftrightarrow 3x-1=1$ hoặc $3x-1=3$ hoặc $3x-1=7$.<br>Giải ra ta được $x=\\frac{2}{3}$ hoặc $x=\\frac{4}{3}$ hoặc $x=\\frac{8}{3}$. Vậy $x=\\frac{2}{3}$ là một nghiệm."
+                },
+                {
+                    id: 2,
+                    text: "Cho hàm số $f(x)=x^3-3x^2+1$.",
+                    image: "",
+                    statements: [
+                        { text: "a) Hàm số $f(x)$ đồng biến trên $\\mathbb{R}$.", correct: false },
+                        { text: "b) Hàm số $f(x)$ có điểm cực tiểu là $x=2$.", correct: true },
+                        { text: "c) GTLN của hàm số $f(x)$ trên đoạn $[1;3]$ bằng $1$.", correct: true },
+                        { text: "d) Phương trình đường thẳng đi qua 2 điểm cực trị là $y=2x+1$.", correct: false }
+                    ],
+                    explanation: "Ta có $f'(x) = 3x^2 - 6x = 0 \\Leftrightarrow x=0$ hoặc $x=2$.<br>a) Sai: Hàm số không đồng biến trên $\\mathbb{R}$ (nghịch biến trên $(0;2)$).<br>b) Đúng: Lập bảng biến thiên, ta thấy hàm số đạt cực tiểu tại $x=2$.<br>c) Đúng: Xét trên đoạn $[1;3]$, ta có $f(1)=-1, f(2)=-3, f(3)=1$. Vậy GTLN là $1$.<br>d) Sai: Hai điểm cực trị là $A(0;1)$ và $B(2;-3)$. Đường thẳng đi qua A và B có phương trình là $y=-2x+1$ chứ không phải $y=2x+1$."
+                },
+                {
+                    id: 3,
+                    text: "Cho hàm số $y=\\frac{ax+1}{bx+c}$ ($a,b,c$ là các tham số) có bảng biến thiên như sau:",
+                    image: "3II.png",
+                    statements: [
+                        { text: "a) Hàm số đã cho đồng biến trên các khoảng $(-\\infty;2)$ và $(2;+\\infty)$.", correct: true },
+                        { text: "b) Hàm số đã cho có 2 điểm cực trị.", correct: false },
+                        { text: "c) Trên khoảng $(2;+\\infty)$, giá trị lớn nhất của hàm số đã cho bằng 1.", correct: false },
+                        { text: "d) Giá trị của biểu thức $a+b+c$ bằng 0.", correct: true }
+                    ],
+                    explanation: "Quan sát bảng biến thiên:<br>a) Đúng: Mũi tên đi lên trên hai khoảng $(-\\infty;2)$ và $(2;+\\infty)$.<br>b) Sai: Hàm số phân thức bậc nhất trên bậc nhất không có cực trị.<br>c) Sai: Trên khoảng $(2;+\\infty)$, ta có $1 > y$, tuy nhiên không tồn tại giá trị của $x$ để $y=1$ nên hàm số đã cho không có giá trị lớn nhất trên khoảng này.<br>d) Đúng: Đồ thị hàm số có tiệm cận đứng là $x=2$ và tiệm cận ngang là $y=1$. Nên ta có hệ: $\\begin{cases} -\\frac{c}{b} = 2 \\\\ \\frac{a}{b} = 1 \\end{cases} \\Rightarrow \\begin{cases} c = -2b \\\\ a = b \\end{cases}$.<br>Khi đó $a+b+c = b + b + (-2b) = 0$."
+                },
+                {
+                    id: 4,
+                    text: "Trong không gian với hệ tọa độ $Oxyz$, cho hình hộp $ABCD.A'B'C'D'$ có $A(4;6;-5)$, $B(5;7;-4)$, $C(5;6;-4)$, $D'(2;0;2)$. Xét tính đúng, sai của các mệnh đề sau:",
+                    image: "",
+                    statements: [
+                        { text: "a) Ta có: $\\overrightarrow{AB} = (1;1;1)$.", correct: true },
+                        { text: "b) Tọa độ của điểm D là $(4;5;-5)$.", correct: true },
+                        { text: "c) $\\overrightarrow{AA'} = \\overrightarrow{BB'} = \\overrightarrow{CC'} = \\overrightarrow{DD'}$.", correct: false },
+                        { text: "d) Tọa độ của điểm C' là $(1;3;1)$.", correct: false }
+                    ],
+                    explanation: "a) Đúng: $\\overrightarrow{AB} = (5-4; 7-6; -4-(-5)) = (1;1;1)$.<br>b) Đúng: Gọi $D(x_D; y_D; z_D)$, ta có $\\overrightarrow{DC} = (5-x_D; 6-y_D; -4-z_D)$. Trong hình hộp ta có $\\overrightarrow{AB} = \\overrightarrow{DC} \\Rightarrow \\begin{cases} 5-x_D=1 \\\\ 6-y_D=1 \\\\ -4-z_D=1 \\end{cases} \\Rightarrow \\begin{cases} x_D=4 \\\\ y_D=5 \\\\ z_D=-5 \\end{cases}$. Vậy $D(4;5;-5)$.<br>c) Sai: Mệnh đề đúng phải là $\\overrightarrow{AA'} = \\overrightarrow{BB'} = \\overrightarrow{CC'} = \\overrightarrow{DD'}$. Dấu bằng giữa các đoạn thẳng $AA' = BB'$ chỉ độ dài, còn đây là véctơ.<br>d) Sai: Tương tự, tính được $\\overrightarrow{DD'} = (-2;-5;7)$. Từ đó $\\overrightarrow{CC'} = \\overrightarrow{DD'} \\Rightarrow C'(3;1;3)$ chứ không phải $(1;3;1)$."
+                }
+            ],
+            
+            part3: [
+                {
+                    id: 1,
+                    text: "Giả sử hàm số $f(x)=x^3-6x^2+9x-1$ đạt cực đại tại $x=a$ và đạt cực tiểu tại $x=b$. Giá trị của biểu thức $A=2a^2+b^3$ là bao nhiêu?",
+                    image: "",
+                    correct: ["29"],
+                    explanation: "Ta có $f'(x) = 3x^2 - 12x + 9$; $f'(x) = 0 \\Leftrightarrow x=1$ hoặc $x=3$.<br>Lập bảng biến thiên, ta thấy hàm số đạt cực đại tại $x=1$ (vậy $a=1$) và đạt cực tiểu tại $x=3$ (vậy $b=3$).<br>Khi đó $A = 2a^2 + b^3 = 2(1)^2 + (3)^3 = 2 + 27 = 29$."
+                },
+                {
+                    id: 2,
+                    text: "Cho hàm số $y=x^3-3(m+1)x^2+3(7m-3)x$. Gọi $S$ là tập các giá trị nguyên của tham số $m$ để hàm số không có cực trị. Tổng tất cả các giá trị trong tập hợp $S$ là?",
+                    image: "",
+                    correct: ["10"],
+                    explanation: "Tập xác định của hàm số là $\\mathbb{R}$.<br>Ta có $y' = 3x^2 - 6(m+1)x + 3(7m-3)$; $y'=0 \\Leftrightarrow x^2 - 2(m+1)x + 7m - 3 = 0$.<br>Để hàm số không có cực trị thì $\\Delta' \\le 0 \\Leftrightarrow (m+1)^2 - (7m-3) \\le 0$<br>$\\Leftrightarrow m^2 + 2m + 1 - 7m + 3 \\le 0 \\Leftrightarrow m^2 - 5m + 4 \\le 0 \\Leftrightarrow 1 \\le m \\le 4$.<br>Do $m \\in \\mathbb{Z}$ nên $S = \\{1; 2; 3; 4\\}$. Vậy tổng các phần tử của $S$ là $1+2+3+4 = 10$."
+                },
+                {
+                    id: 3,
+                    text: "Trong không gian với hệ tọa độ $Oxyz$, cho ba điểm $A(1;2;-1), B(2;-1;3), C(-2;3;3)$. Điểm $M(a;b;c)$ là đỉnh thứ tư của hình bình hành $ABCM$. Giá trị của biểu thức $P=\\sqrt{a^2+b^2+c^2}$ bằng bao nhiêu? (Kết quả làm tròn đến hàng phần trăm)",
+                    image: "",
+                    correct: ["6.78", "6,78"],
+                    explanation: "Ta có $\\overrightarrow{AB} = (1;-3;4)$, $\\overrightarrow{MC} = (-2-a; 3-b; 3-c)$.<br>Tứ giác $ABCM$ là hình bình hành $\\Leftrightarrow \\overrightarrow{MC} = \\overrightarrow{AB} \\Leftrightarrow \\begin{cases} -2-a = 1 \\\\ 3-b = -3 \\\\ 3-c = 4 \\end{cases} \\Leftrightarrow \\begin{cases} a = -3 \\\\ b = 6 \\\\ c = -1 \\end{cases}$.<br>Suy ra $P = \\sqrt{a^2+b^2+c^2} = \\sqrt{(-3)^2+6^2+(-1)^2} = \\sqrt{9+36+1} = \\sqrt{46} \\approx 6,78$."
+                },
+                {
+                    id: 4,
+                    text: "Sau khi tiêm một loại thuốc vào cơ thể bệnh nhân, nồng độ thuốc trong máu (tính theo $mg/cm^3$) thay đổi theo công thức $C(t) = \\frac{0,15t}{t^2+1}$, trong đó $t$ là thời gian (tính theo giờ) kể từ thời điểm tiêm thuốc, $t \\ge 0$. Nồng độ thuốc trong máu đạt giá trị lớn nhất là bao nhiêu $mg/cm^3$ (kết quả làm tròn đến hàng phần trăm)?",
+                    image: "",
+                    correct: ["0.08", "0,08"],
+                    explanation: "Ta có $C'(t) = \\frac{0,15(1-t^2)}{(t^2+1)^2}, t \\ge 0$.<br>$C'(t) = 0 \\Leftrightarrow 1-t^2 = 0 \\Leftrightarrow t=1$ (do $t \\ge 0$).<br>Bảng biến thiên của hàm số $C(t)$ trên $(0; +\\infty)$ cho thấy hàm số đạt giá trị lớn nhất tại $t=1$.<br>$C(1) = \\frac{0,15 \\cdot 1}{1^2+1} = \\frac{0,15}{2} = 0,075$.<br>Làm tròn đến hàng phần trăm ta được $0,08 mg/cm^3$."
+                },
+                {
+                    id: 5,
+                    text: "Trên phần mềm mô phỏng việc điều khiển drone giao hàng trong không gian $Oxyz$, một đội gồm ba drone giao hàng $A,B,C$ đang có tọa độ là $A(1;-3;2)$, $B(m;m-2;6)$, $C(m-2;m;5)$, trong đó $m$ là tham số, đơn vị đo độ dài tính bằng kilomet. Biết kho hàng đang ở tại điểm $I(1;1;0)$. Vì lý do nhiên liệu nên các drone không được di chuyển quá xa kho hàng, cụ thể là các drone không được cách kho hàng quá $100\\text{ km}$. Có bao nhiêu giá trị nguyên dương của tham số $m$ để các drone cách kho hàng không quá $100\\text{ km}$?",
+                    image: "5III.png",
+                    correct: ["72"],
+                    explanation: "Ta có $IA = \\sqrt{0^2 + (-4)^2 + 2^2} = \\sqrt{20} = 2\\sqrt{5} < 100$.<br>$IB = \\sqrt{(m-1)^2 + (m-3)^2 + 36}$.<br>$IC = \\sqrt{(m-3)^2 + (m-1)^2 + 25}$.<br>Rõ ràng $IC < IB$ với mọi $m$, do vậy ta chỉ cần tìm $m$ để drone B không xa kho hàng quá 100km.<br>Tức là $IB < 100 \\Leftrightarrow (m-1)^2 + (m-3)^2 + 36 < 10000 \\Leftrightarrow 2m^2 - 8m - 9954 < 0$<br>$\\Leftrightarrow -68,6 < m < 72,6$.<br>Do $m \\in \\mathbb{Z}^+$ nên $m \\in \\{1; 2; 3; ...; 72\\}$.<br>Vậy có 72 giá trị của $m$ thỏa mãn đề bài."
+                },
+                {
+                    id: 6,
+                    text: "Một kiến trúc sư muốn xây dựng 1 tòa nhà biểu tượng độc lạ cho thành phố. Trên bản thiết kế tòa nhà có hình dạng là một khối lăng trụ tam giác đều $ABC.A'B'C'$, có cạnh bên bằng cạnh đáy và dài 300 mét. Kiến trúc sư muốn xây dựng một cây cầu $MN$ bắc xuyên tòa nhà (điểm đầu thuộc cạnh $A'C$, điểm cuối thuộc cạnh $BC'$) và cây cầu này sẽ được dát vàng với đơn giá 5 tỷ đồng trên 1 mét dài. Vì vậy để đáp ứng bài toán kinh tế, kiến trúc sư phải chọn vị trí cây cầu sao cho $MN$ ngắn nhất. Khi đó giá xây cây cầu này hết bao nhiêu tỷ đồng?",
+                    image: "6III.png",
+                    correct: ["671"],
+                    explanation: "Đặt hệ trục tọa độ $Oxyz$ sao cho gốc $O$ trùng với trung điểm $BC$, tia $Ox$ đi qua $A$, tia $Oy$ đi qua $C$, tia $Oz$ hướng lên trên song song với $AA'$.<br>Do lăng trụ đều cạnh 300 nên $OC = 150$, $OA = 150\\sqrt{3}$.<br>Tọa độ các đỉnh: $B(0;-150;0), C(0;150;0), A(150\\sqrt{3};0;0), A'(150\\sqrt{3};0;300), C'(0;150;300)$.<br>Đường thẳng $A'C$ qua $C(0;150;0)$ và có VTCP $\\overrightarrow{A'C} = (-150\\sqrt{3}; 150; -300) = 150(-\\sqrt{3}; 1; -2)$.<br>Đường thẳng $BC'$ qua $B(0;-150;0)$ và có VTCP $\\overrightarrow{BC'} = (0; 300; 300) = 300(0; 1; 1)$.<br>Tìm độ dài đoạn vuông góc chung $MN$ của $A'C$ và $BC'$:<br>$MN = d(A'C, BC') = \\frac{|[\\overrightarrow{A'C}, \\overrightarrow{BC'}] \\cdot \\overrightarrow{CB}|}{|[\\overrightarrow{A'C}, \\overrightarrow{BC'}]|}$<br>Ta có $[(-\\sqrt{3}; 1; -2), (0; 1; 1)] = (3; \\sqrt{3}; -\\sqrt{3})$.<br>Khoảng cách $d = \\frac{|3(0) + \\sqrt{3}(300) + (-\\sqrt{3})(0)|}{\\sqrt{3^2 + (\\sqrt{3})^2 + (-\\sqrt{3})^2}} = \\frac{300\\sqrt{3}}{\\sqrt{15}} = 60\\sqrt{5} \\approx 134,164 (m)$.<br>Giá xây cầu: $60\\sqrt{5} \\times 5 = 300\\sqrt{5} \\approx 670,82$ tỷ đồng. Làm tròn là 671 tỷ đồng."
+                }
+            ]
+        };
+
+        function generateImageTag(src) {
+            if (!src) return '';
+            return `
+                <div class="my-4 relative rounded-xl overflow-hidden border border-gray-300 shadow-sm flex justify-center bg-white p-2">
+                    <img src="${src}" alt="Hình ảnh câu hỏi" class="max-w-full h-auto max-h-[300px] object-contain" 
+                         onerror="this.onerror=null; this.parentNode.innerHTML='<div class=\\'image-placeholder\\'>Không tải được ảnh: <b>${src}</b><br><span class=\\'text-sm mt-2\\'>Vui lòng đặt file ảnh này cùng cấp thư mục với file HTML.</span></div>'">
+                </div>
+            `;
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            let html = '';
+
+            // Render Part 1
+            html += `<h2 class="text-2xl font-bold text-blue-700 mb-6 border-b-2 border-blue-200 pb-2 flex items-center"><span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-lg">I</span> Phần trắc nghiệm nhiều phương án (3.0 Điểm)</h2>`;
+            quizData.part1.forEach((q, index) => {
+                html += `
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100 question-block transition hover:shadow-md" id="p1-q${index}">
+                        <p class="font-semibold text-lg mb-3">Câu ${q.id}: <span class="font-normal text-gray-800">${q.text}</span></p>
+                        ${generateImageTag(q.image)}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                            ${q.options.map((opt, oIndex) => `
+                                <label class="flex items-start space-x-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition group">
+                                    <input type="radio" name="p1-q${index}" value="${oIndex}" class="radio-custom mt-1 group-hover:scale-110 transition-transform">
+                                    <span class="text-gray-700 w-full">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="feedback hidden mt-4 p-3 rounded-lg text-sm font-bold border"></div>
+                        <div class="solution hidden mt-3 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg text-sm text-gray-800 shadow-inner">
+                            <span class="font-bold text-blue-700 flex items-center mb-2">
+                                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                Lời giải chi tiết:
+                            </span>
+                            <span class="leading-relaxed block">${q.explanation}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Render Part 2
+            html += `<h2 class="text-2xl font-bold text-blue-700 mt-10 mb-6 border-b-2 border-blue-200 pb-2 flex items-center"><span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-lg">II</span> Phần trắc nghiệm đúng sai (4.0 Điểm)</h2>`;
+            quizData.part2.forEach((q, index) => {
+                html += `
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100 question-block transition hover:shadow-md" id="p2-q${index}">
+                        <p class="font-semibold text-lg mb-4">Câu ${index + 1}: <span class="font-normal text-gray-800">${q.text}</span></p>
+                        ${generateImageTag(q.image)}
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-100 text-gray-700">
+                                        <th class="p-3 border-b font-semibold">Khẳng định</th>
+                                        <th class="p-3 border-b border-l text-center w-24 font-semibold text-green-700">Đúng</th>
+                                        <th class="p-3 border-b border-l text-center w-24 font-semibold text-red-700">Sai</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${q.statements.map((stmt, sIndex) => `
+                                        <tr class="hover:bg-gray-50 border-b last:border-b-0 transition">
+                                            <td class="p-3 border-r text-gray-700">${stmt.text}</td>
+                                            <td class="p-3 border-r text-center bg-green-50/50 hover:bg-green-100/50 transition cursor-pointer" onclick="document.getElementById('p2-q${index}-s${sIndex}-t').click()">
+                                                <input type="radio" id="p2-q${index}-s${sIndex}-t" name="p2-q${index}-s${sIndex}" value="true" class="radio-custom">
+                                            </td>
+                                            <td class="p-3 text-center bg-red-50/50 hover:bg-red-100/50 transition cursor-pointer" onclick="document.getElementById('p2-q${index}-s${sIndex}-f').click()">
+                                                <input type="radio" id="p2-q${index}-s${sIndex}-f" name="p2-q${index}-s${sIndex}" value="false" class="radio-custom">
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="feedback hidden mt-4 p-3 rounded-lg text-sm font-bold border"></div>
+                        <div class="solution hidden mt-3 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg text-sm text-gray-800 shadow-inner">
+                            <span class="font-bold text-blue-700 flex items-center mb-2">
+                                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                Lời giải chi tiết:
+                            </span>
+                            <span class="leading-relaxed block">${q.explanation}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Render Part 3
+            html += `<h2 class="text-2xl font-bold text-blue-700 mt-10 mb-6 border-b-2 border-blue-200 pb-2 flex items-center"><span class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 text-lg">III</span> Phần trắc nghiệm trả lời ngắn (3.0 Điểm)</h2>`;
+            html += `<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 text-sm text-yellow-800 rounded-r-lg"><p class="font-bold">Lưu ý khi nhập đáp án:</p><p>Hệ thống chấm điểm dựa trên chuỗi văn bản. Vui lòng nhập số chính xác theo yêu cầu đề bài.</p></div>`;
+            
+            quizData.part3.forEach((q, index) => {
+                html += `
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100 question-block transition hover:shadow-md" id="p3-q${index}">
+                        <p class="font-semibold text-lg mb-3">Câu ${index + 1}: <span class="font-normal text-gray-800">${q.text}</span></p>
+                        ${generateImageTag(q.image)}
+                        <div class="mt-5 flex flex-wrap items-center gap-3 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <label class="font-medium text-blue-800 whitespace-nowrap">Đáp án của bạn:</label>
+                            <input type="text" id="input-p3-q${index}" placeholder="Nhập câu trả lời..." class="flex-1 min-w-[200px] border-2 border-gray-300 rounded-lg p-2.5 focus:border-blue-500 focus:ring focus:ring-blue-200 outline-none transition shadow-sm font-mono text-gray-700">
+                        </div>
+                        <div class="feedback hidden mt-4 p-3 rounded-lg text-sm font-bold border"></div>
+                        <div class="solution hidden mt-3 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg text-sm text-gray-800 shadow-inner">
+                            <span class="font-bold text-blue-700 flex items-center mb-2">
+                                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                Lời giải chi tiết:
+                            </span>
+                            <span class="leading-relaxed block">${q.explanation}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        function gradeQuiz() {
+            let scoreP1 = 0;
+            let scoreP2 = 0;
+            let scoreP3 = 0;
+
+            // Part 1
+            quizData.part1.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="p1-q${index}"]:checked`);
+                const block = document.getElementById(`p1-q${index}`);
+                const feedback = block.querySelector('.feedback');
+                const solution = block.querySelector('.solution');
+                
+                feedback.className = 'feedback mt-4 p-3 rounded-lg text-sm font-bold border'; 
+
+                if (selected) {
+                    if (parseInt(selected.value) === q.correct) {
+                        scoreP1 += 0.25;
+                        feedback.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
+                        feedback.innerHTML = `✓ Chính xác! (+0.25đ)`;
+                    } else {
+                        feedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                        const correctChar = String.fromCharCode(65 + q.correct);
+                        feedback.innerHTML = `✗ Sai. Đáp án đúng là: ${correctChar}`;
+                    }
+                } else {
+                    feedback.classList.add('bg-gray-100', 'text-gray-600', 'border-gray-200');
+                    feedback.innerHTML = `⚠ Bạn chưa chọn đáp án.`;
+                }
+                feedback.style.display = 'block';
+                solution.classList.remove('hidden');
+            });
+
+            // Part 2
+            quizData.part2.forEach((q, index) => {
+                let correctStmtCount = 0;
+                let answeredCount = 0;
+                
+                q.statements.forEach((stmt, sIndex) => {
+                    const selected = document.querySelector(`input[name="p2-q${index}-s${sIndex}"]:checked`);
+                    if (selected) {
+                        answeredCount++;
+                        const isTrue = selected.value === 'true';
+                        if (isTrue === stmt.correct) {
+                            correctStmtCount++;
+                        }
+                    }
+                });
+
+                let qScore = 0;
+                if (correctStmtCount === 1) qScore = 0.1;
+                else if (correctStmtCount === 2) qScore = 0.25;
+                else if (correctStmtCount === 3) qScore = 0.5;
+                else if (correctStmtCount === 4) qScore = 1.0;
+                
+                scoreP2 += qScore;
+
+                const block = document.getElementById(`p2-q${index}`);
+                const feedback = block.querySelector('.feedback');
+                const solution = block.querySelector('.solution');
+                
+                feedback.className = 'feedback mt-4 p-3 rounded-lg text-sm font-bold border';
+
+                if (correctStmtCount === 4) {
+                    feedback.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
+                    feedback.innerHTML = `✓ Xuất sắc! Đúng trọn vẹn 4 ý. (+1.0đ)`;
+                } else if (correctStmtCount > 0) {
+                    feedback.classList.add('bg-yellow-50', 'text-yellow-700', 'border-yellow-200');
+                    feedback.innerHTML = `⚠ Bạn trả lời đúng ${correctStmtCount}/4 ý. (+${qScore}đ)`;
+                } else {
+                    feedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                    feedback.innerHTML = `✗ Bạn chưa trả lời đúng ý nào. (+0đ)`;
+                }
+                feedback.style.display = 'block';
+                solution.classList.remove('hidden');
+            });
+
+            // Part 3
+            quizData.part3.forEach((q, index) => {
+                const input = document.getElementById(`input-p3-q${index}`);
+                const userAnswer = input.value.trim().toLowerCase().replace(/\s+/g, ' '); 
+                
+                const block = document.getElementById(`p3-q${index}`);
+                const feedback = block.querySelector('.feedback');
+                const solution = block.querySelector('.solution');
+                
+                feedback.className = 'feedback mt-4 p-3 rounded-lg text-sm font-bold border';
+
+                let isCorrect = q.correct.some(ans => userAnswer === ans.toLowerCase());
+
+                if (userAnswer !== "") {
+                    if (isCorrect) {
+                        scoreP3 += 0.5;
+                        feedback.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
+                        feedback.innerHTML = `✓ Chính xác! (+0.5đ)`;
+                    } else {
+                        feedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                        feedback.innerHTML = `✗ Chưa chính xác. Tham khảo lời giải bên dưới.`;
+                    }
+                } else {
+                    feedback.classList.add('bg-gray-100', 'text-gray-600', 'border-gray-200');
+                    feedback.innerHTML = `⚠ Bạn chưa điền đáp án.`;
+                }
+                feedback.style.display = 'block';
+                solution.classList.remove('hidden');
+            });
+
+            // Update Modal UI
+            document.getElementById('score-p1').innerText = `${scoreP1} / 3.0`;
+            document.getElementById('score-p2').innerText = `${scoreP2} / 4.0`;
+            document.getElementById('score-p3').innerText = `${scoreP3} / 3.0`;
+            
+            const totalScore = scoreP1 + scoreP2 + scoreP3;
+            document.getElementById('score-total').innerText = `${totalScore.toFixed(2)} / 10`;
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = () => {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
